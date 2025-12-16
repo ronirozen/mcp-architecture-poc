@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # 1. THE EXECUTOR (The Real Backend / SSOT)
+  # This acts as your existing legacy API (SQL/REST)
+  backend-core:
+    build: ./backend-core
+    ports:
+      - "8001:8000"
+    networks:
+      - mcp-architecture-poc-network
+
+  # 2. THE ENABLER (The MCP Server)
+  # This wraps the Core Backend and exposes "Tools" via MCP protocol
+  mcp-server:
+    build: ./mcp-server
+    ports:
+      - "8002:8000"
+    environment:
+      - CORE_API_URL=${CORE_API_URL}
+    depends_on:
+      - backend-core
+    networks:
+      - mcp-architecture-poc-network
+
+  # 3. THE ARCHITECT (The Agent / LLM Client)
+  # Connects to LLM and consumes tools from mcp-server
+  agent-service:
+    build: ./agent-service
+    ports:
+      - "8003:8000"
+    environment:
+      - MCP_SERVER_URL=${MCP_SERVER_URL}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      - mcp-server
+    networks:
+      - mcp-architecture-poc-network
+
+  # 4. The UI
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - agent-service
+    networks:
+      - mcp-architecture-poc-network
+
+networks:
+  mcp-architecture-poc-network:
+    driver: bridge
