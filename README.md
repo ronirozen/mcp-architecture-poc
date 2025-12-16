@@ -96,8 +96,8 @@ Instead of relying on "Safety Alignment" or "System Prompts" (which can be jailb
     GOOGLE_API_KEY=AIzaSy...YourKeyHere...
 
     # Internal Network Config (Defaults)
-    MCP_SERVER_URL=http://mcp-server:8002
-    CORE_API_URL=http://backend-core:8001
+    MCP_SERVER_URL=http://mcp-server:8000
+    CORE_API_URL=http://backend-core:8000
     ```
 
 3.  **Run with Docker:**
